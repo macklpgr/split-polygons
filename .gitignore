@@ -3,3 +3,4 @@ build.log
 *.aux
 *.log.tmp
 .DS_Store
+dist/

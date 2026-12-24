@@ -19,10 +19,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch Mathlib
         run: |
-          [ -f lake-manifest.json ] || lake update
-          lake exe cache get
+          lake exe cache get $(grep '^import' SplitPolygons.lean | sed 's/import //')
       - name: Check the proof
         run: lake build 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Check it again with the kernel
+        run: lake env leanchecker SplitPolygons
       - name: No gaps
         run: |
           ! grep -nwE 'sorry|admit|axiom|native_decide' SplitPolygons.lean
@@ -33,4 +34,3 @@ jobs:
           name: build
           path: |
             lean/build.log
-            lean/lake-manifest.json

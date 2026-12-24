@@ -1,4 +1,16 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Order.ConditionallyCompleteLattice.Finset
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.Lattice.Nat
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! # The level inequality for split polygons
 
@@ -127,6 +139,7 @@ noncomputable def low (pos : α → α → α → Prop) (A E T : Finset α) (x :
     (i j : α) : ℕ :=
   if i ∈ E ∧ j ∈ E then Nat.findGreatest (Cand pos A T x i j) N else x i j
 
+omit [LinearOrder α] in
 theorem sdisj {v : α} (hA : v ∈ narrow S c a L d) (hB : v ∈ broad S c b L d) : False := by
   simp only [narrow,broad,mem_filter] at hA hB
   omega
@@ -187,9 +200,9 @@ theorem reduce (B : Board pos S D c b a x y) (hL : 2 ≤ L) (hd : 1 ≤ d) :
     omega
   let x' := low pos A E T x (L-1)
   have xun : ∀ i j, ¬ (i ∈ E ∧ j ∈ E) → x' i j = x i j := fun i j h => by
-    simp only [x',low,if_neg h]
+    simp only [x',low,ite_eq_right h]
   have xin : ∀ i ∈ E, ∀ j ∈ E, x' i j = Nat.findGreatest (Cand pos A T x i j) (L-1) :=
-    fun i hi j hj => by simp only [x',low,if_pos (And.intro hi hj)]
+    fun i hi j hj => by simp only [x',low,ite_eq_left (And.intro hi hj)]
   have xge : ∀ i ∈ E, ∀ j ∈ E, i < j → ∀ r, Cand pos A T x i j r → r ≤ x' i j := by
     intro i hi j hj ij r h
     rw [xin i hi j hj]
@@ -252,17 +265,17 @@ theorem reduce (B : Board pos S D c b a x y) (hL : 2 ≤ L) (hd : 1 ≤ d) :
     max 1 (((T.filter (· < v)).sup (fun h => y h v))) else b v
   let c' : α → ℕ := fun v => if v ∈ E then L-1 else c v
   let a' : α → ℕ := fun v => if v ∈ E then L+d-1 else a v
-  have Dn : ∀ v, v ∉ E → D' v = D v := fun v h => by funext r t; simp only [D',if_neg h]
+  have Dn : ∀ v, v ∉ E → D' v = D v := fun v h => by funext r t; simp only [D',ite_eq_right h]
   have De : ∀ v ∈ E, ∀ r t, D' v r t ↔ 1 ≤ r ∧ 1 ≤ t ∧
       ((r ≤ L-1 ∧ t = 1) ∨ (∃ h ∈ T, h < v ∧ r ≤ x' h v ∧ t ≤ y h v)) := fun v h r t => by
-    simp only [D',if_pos h,and_false,or_false]
+    simp only [D',ite_eq_left h,and_false,or_false]
   have be : ∀ v ∈ E, b' v = max 1 ((T.filter (· < v)).sup (fun h => y h v)) := fun v h => by
-    simp only [b',if_pos h]
-  have bn : ∀ v, v ∉ E → b' v = b v := fun v h => by simp only [b',if_neg h]
-  have ce : ∀ v ∈ E, c' v = L-1 := fun v h => by simp only [c',if_pos h]
-  have cn : ∀ v, v ∉ E → c' v = c v := fun v h => by simp only [c',if_neg h]
-  have ae : ∀ v ∈ E, a' v = L+d-1 := fun v h => by simp only [a',if_pos h]
-  have an : ∀ v, v ∉ E → a' v = a v := fun v h => by simp only [a',if_neg h]
+    simp only [b',ite_eq_left h]
+  have bn : ∀ v, v ∉ E → b' v = b v := fun v h => by simp only [b',ite_eq_right h]
+  have ce : ∀ v ∈ E, c' v = L-1 := fun v h => by simp only [c',ite_eq_left h]
+  have cn : ∀ v, v ∉ E → c' v = c v := fun v h => by simp only [c',ite_eq_right h]
+  have ae : ∀ v ∈ E, a' v = L+d-1 := fun v h => by simp only [a',ite_eq_left h]
+  have an : ∀ v, v ∉ E → a' v = a v := fun v h => by simp only [a',ite_eq_right h]
   have ble : ∀ v ∈ T, b' v ≤ b v := by
     intro v hv
     by_cases h : v ∈ E
@@ -394,7 +407,7 @@ theorem hockey (r s : ℕ) : ∑ i ∈ range s, (r + i).choose r = (r + s).choos
   induction s with
   | zero => simp
   | succ s ih =>
-    rw [sum_range_succ,ih,show r + (s+1) = (r+s)+1 by omega,Nat.choose_succ_succ]
+    rw [sum_range_succ,ih,show r + (s+1) = (r+s)+1 by omega,Nat.choose_succ_succ']
     omega
 
 /-- One vertex, summed over `d = 1, …, K-L`. -/
@@ -406,8 +419,8 @@ theorem slices {K L a c b : ℕ} (hL : 1 ≤ L) (LK : L < K) (hc : c < a) (ab : 
   unfold term
   by_cases h : c ≤ L ∧ a ≤ K
   swap
-  · rw [if_neg h]; exact Nat.zero_le _
-  rw [if_pos h]
+  · rw [ite_eq_right h]; exact Nat.zero_le _
+  rw [ite_eq_left h]
   rcases Nat.eq_or_lt_of_le h.1 with e | lt
   · subst e
     have hb' := hb rfl
@@ -415,8 +428,8 @@ theorem slices {K L a c b : ℕ} (hL : 1 ≤ L) (LK : L < K) (hc : c < a) (ab : 
     refine le_trans ?_ (single_le_sum (f := fun i =>
       ((if c < c ∧ a ≤ c + (i+1) then (if c ≤ c-1 ∧ a ≤ c+i then (c+i-a).choose (c-1-c) else 0) else 0) +
        (if c = c ∧ b = i+1 then 1 else 0))) (fun _ _ => Nat.zero_le _) (mem_range.mpr (show b-1 < K-c by omega)))
-    simp only [lt_self_iff_false,false_and,if_false,true_and,zero_add]
-    rw [if_pos (by omega)]
+    simp only [lt_self_iff_false,false_and,ite_false,true_and,zero_add]
+    rw [ite_eq_left (by omega)]
   by_cases small : a - c ≤ K - L
   swap
   · rw [Nat.choose_eq_zero_of_lt (by omega)]; exact Nat.zero_le _
@@ -435,7 +448,7 @@ theorem slices {K L a c b : ℕ} (hL : 1 ≤ L) (LK : L < K) (hc : c < a) (ab : 
   rw [sum_image (by intro i _ j _ h; simp only at h; omega)]
   refine sum_le_sum ?_
   intro i hi
-  rw [if_pos ⟨lt,by omega⟩,if_pos ⟨by omega,by omega⟩,show L+(a-c-1+i)-a = L-1-c+i by omega]
+  rw [ite_eq_left ⟨lt,by omega⟩,ite_eq_left ⟨by omega,by omega⟩,show L+(a-c-1+i)-a = L-1-c+i by omega]
   exact Nat.le_add_right _ _
 
 /-- The inequality for boards. -/
@@ -524,7 +537,7 @@ theorem Board.level {pos : α → α → α → Prop} : ∀ (L : ℕ) (K : ℕ) 
       refine sum_congr rfl fun v h => ?_
       rw [(nE v h).1,(nE v h).2]
       unfold term
-      rw [if_pos ⟨by omega,by omega⟩,show N - (N+1-1) = 0 by omega,Nat.choose_zero_right]
+      rw [ite_eq_left ⟨by omega,by omega⟩,show N - (N+1-1) = 0 by omega,Nat.choose_zero_right]
     calc ∑ v ∈ S, term K (N+1) (a v) (c v)
         ≤ ∑ v ∈ S, ∑ i ∈ range (K-(N+1)),
           ((if c v < N+1 ∧ a v ≤ c v + (i+1) then term (N+1+i) (N+1-1) (a v) (c v) else 0) +
@@ -607,18 +620,16 @@ theorem IsPath.extend {m : ℕ} {f : ℕ → α} {k : α} (h : IsPath R m f) (lt
     (t : 1 ≤ m → R (f (m - 1)) (f m) k) :
     IsPath R (m + 1) (fun n => if n ≤ m then f n else k) := by
   refine ⟨fun i hi => ?_,fun i hi => ?_⟩
-  · dsimp only
-    rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hi) with rfl | l
-    · rw [if_pos le_rfl,if_neg (by omega)]
+  · rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hi) with rfl | l
+    · rw [ite_eq_left le_rfl,ite_eq_right (by omega)]
       exact lt
-    rw [if_pos (by omega),if_pos (by omega)]
+    rw [ite_eq_left (by omega),ite_eq_left (by omega)]
     exact h.mono i l
-  dsimp only
   rcases Nat.eq_or_lt_of_le hi with e | l
   · obtain rfl : m = i + 1 := by omega
-    rw [if_pos (by omega),if_pos (by omega),if_neg (by omega)]
+    rw [ite_eq_left (by omega),ite_eq_left (by omega),ite_eq_right (by omega)]
     exact t (by omega)
-  rw [if_pos (by omega),if_pos (by omega),if_pos (by omega)]
+  rw [ite_eq_left (by omega),ite_eq_left (by omega),ite_eq_left (by omega)]
   exact h.turn i (by omega)
 
 theorem IsPath.toP {S : Finset α} {m : ℕ} {f : ℕ → α} (h : IsPath R (m + 1) f)
@@ -638,7 +649,7 @@ theorem P.through {S : Finset α} {p q u v : α} {n m : ℕ} {f : ℕ → α}
   | one hi hj ij =>
     intro e1 e2
     exact ⟨f,by simpa using h1,e1,by simpa using e1,by simpa using e2⟩
-  | @step p q i j k n hP hk jk t ih =>
+  | @step i j k n hP hk jk t ih =>
     intro e1 e2
     obtain ⟨g,hg,g1,g2,g3⟩ := ih e1 e2
     have hn := hP.first.2.2.2
@@ -647,9 +658,9 @@ theorem P.through {S : Finset α} {p q u v : α} {n m : ℕ} {f : ℕ → α}
     refine ⟨fun r => if r ≤ m + n - 1 then g r else k,hg.extend ?_ ?_,?_,?_,?_⟩
     · rw [g3]; exact jk
     · intro _; rw [g2,g3]; exact t
-    · dsimp only; rw [if_pos (by omega)]; exact g1
-    · dsimp only; rw [if_pos (by omega),Nat.add_sub_cancel]; exact g3
-    · dsimp only; rw [if_neg (by omega)]
+    · dsimp only; rw [ite_eq_left (by omega)]; exact g1
+    · dsimp only; rw [ite_eq_left (by omega),Nat.add_sub_cancel]; exact g3
+    · dsimp only; rw [ite_eq_right (by omega)]
 
 theorem P.fn {S : Finset α} {p q u v : α} {n : ℕ} (h : P R S p q u v n) :
     ∃ g, IsPath R n g ∧ g (n - 1) = u ∧ g n = v := by
@@ -690,6 +701,7 @@ theorem bdd_sizes (R : α → α → α → Prop) (v : α) : BddAbove (sizes R v
     have := hg.card
     omega⟩
 
+omit [Fintype α] in
 theorem plus_sub (R : α → α → α → Prop) (v : α) : sizesPlus R v ⊆ sizes R v := by
   rintro k ⟨m,f,n,g,hf,hg,e,h,r⟩
   exact ⟨m,f,n,g,hf,hg,e,.inl h,r⟩
@@ -717,6 +729,22 @@ theorem s_eq [Nontrivial α] (R : α → α → α → Prop) (v : α) : IsGreate
   have e : s R v = sSup (sizes R v) := max_eq_right (by omega)
   rw [e]
   exact ⟨Nat.sSup_mem ne (bdd_sizes R v),fun k hk => le_csSup (bdd_sizes R v) hk⟩
+
+/-- The same for `sPlus`. -/
+theorem sPlus_eq [Nontrivial α] (R : α → α → α → Prop) (v : α) :
+    IsGreatest (sizesPlus R v) (sPlus R v) := by
+  have bd := (bdd_sizes R v).mono (plus_sub R v)
+  have ne : (sizesPlus R v).Nonempty :=
+    ⟨0,0,fun _ => v,0,fun _ => v,isPath_zero R v,isPath_zero _ v,rfl,⟨0,le_rfl,rfl⟩,rfl⟩
+  have two : 2 ∈ sizesPlus R v := by
+    obtain ⟨w,hw⟩ := exists_ne v
+    rcases lt_or_gt_of_ne hw with l | l
+    · exact ⟨1,_,1,_,isPath_one R l,isPath_one _ l,rfl,⟨1,le_rfl,by simp⟩,rfl⟩
+    exact ⟨1,_,1,_,isPath_one R l,isPath_one _ l,rfl,⟨0,by omega,by simp⟩,rfl⟩
+  have big := le_csSup bd two
+  have e : sPlus R v = sSup (sizesPlus R v) := max_eq_right (by omega)
+  rw [e]
+  exact ⟨Nat.sSup_mem ne bd,fun k hk => le_csSup bd hk⟩
 
 /-- The longest path in colour `R` whose last edge is `i j`. -/
 noncomputable def lab (R : α → α → α → Prop) (i j : α) : ℕ :=
@@ -812,10 +840,16 @@ theorem level_form_plus (R : α → α → α → Prop) {K L : ℕ} (h : L < K) 
 theorem term_mono {K L a a' c : ℕ} (h : a ≤ a') : term K L a' c ≤ term K L a c := by
   unfold term
   by_cases g : c ≤ L ∧ a' ≤ K
-  · rw [if_pos g,if_pos ⟨g.1,h.trans g.2⟩]
+  · rw [ite_eq_left g,ite_eq_left ⟨g.1,h.trans g.2⟩]
     exact Nat.choose_le_choose _ (by omega)
-  rw [if_neg g]
+  rw [ite_eq_right g]
   exact Nat.zero_le _
+
+/-- **The level inequality**, both parts, for every `K` and every level `L < K`. -/
+theorem level_both (R : α → α → α → Prop) {K L : ℕ} (h : L < K) :
+    ∑ v, term K L (s R v) (width R v) ≤ ∑ v, term K L (sPlus R v) (width R v) ∧
+    ∑ v, term K L (sPlus R v) (width R v) ≤ (K - 1).choose L :=
+  ⟨sum_le_sum fun v _ => term_mono (sPlus_le R v),level_form_plus R h⟩
 
 /-- **Conjecture 23.** Here `K` is the largest `s v`, and `width R v + 1` is the number of
 vertices of a longest positive path ending at `v`. -/
@@ -829,8 +863,8 @@ theorem level_form (R : α → α → α → Prop) {l : ℕ} (h1 : 1 ≤ l) (h2 
   have hv : s R v ≤ univ.sup (s R) := le_sup (f := s R) (mem_univ v)
   unfold term
   by_cases g : width R v + 1 ≤ l
-  · rw [if_pos g,if_pos ⟨by omega,hv⟩,show l - (width R v + 1) = l - 1 - width R v by omega]
-  rw [if_neg g,if_neg (by omega)]
+  · rw [ite_eq_left g,ite_eq_left ⟨by omega,hv⟩,show l - (width R v + 1) = l - 1 - width R v by omega]
+  rw [ite_eq_right g,ite_eq_right (by omega)]
 
 theorem row_sum {K a c : ℕ} (ca : c < a) (aK : a ≤ K) :
     2 ^ (K - a) ≤ ∑ L ∈ range K, term K L a c := by
@@ -844,7 +878,7 @@ theorem row_sum {K a c : ℕ} (ca : c < a) (aK : a ≤ K) :
   rw [sum_image (by intro i _ j _ h; simp only at h; omega)]
   refine sum_le_sum fun i _ => ?_
   unfold term
-  rw [if_pos ⟨by omega,aK⟩,Nat.add_sub_cancel_left]
+  rw [ite_eq_left ⟨by omega,aK⟩,Nat.add_sub_cancel_left]
 
 theorem localized_nat (R : α → α → α → Prop) {K : ℕ} (hK : ∀ v, sPlus R v ≤ K) :
     ∑ v, 2 ^ (K - sPlus R v) ≤ 2 ^ (K - 1) := by
@@ -887,6 +921,70 @@ theorem localized (R : α → α → α → Prop) : ∑ v, (1 / 2 : ℚ) ^ (s R 
   refine pow_le_pow_of_le_one (by norm_num) (by norm_num) ?_
   have := sPlus_le R v
   omega
+
+section Weighted
+variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+
+theorem row_weight {K a c : ℕ} (ca : c < a) (aK : a ≤ K) {x : F} (x0 : 0 ≤ x) (x1 : x ≤ 1) :
+    x ^ c * (1 - x) ^ (a - 1 - c) ≤
+      ∑ L ∈ range K, (term K L a c : F) * (x ^ L * (1 - x) ^ (K - 1 - L)) := by
+  have y0 : 0 ≤ 1 - x := sub_nonneg.mpr x1
+  have one : ∑ i ∈ range (K - a + 1), x ^ i * (1 - x) ^ (K - a - i) * ((K - a).choose i : F) = 1 := by
+    rw [← add_pow,add_sub_cancel,one_pow]
+  have sub : (range (K - a + 1)).image (fun i => c + i) ⊆ range K := by
+    intro j hj
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hj
+    have := mem_range.mp hi
+    exact mem_range.mpr (by omega)
+  refine le_trans (le_of_eq ?_) (sum_le_sum_of_subset_of_nonneg sub fun L _ _ => by positivity)
+  rw [sum_image (by intro i _ j _ h; simp only at h; omega)]
+  calc x ^ c * (1 - x) ^ (a - 1 - c)
+      = x ^ c * (1 - x) ^ (a - 1 - c) *
+          ∑ i ∈ range (K - a + 1), x ^ i * (1 - x) ^ (K - a - i) * ((K - a).choose i : F) := by
+        rw [one,mul_one]
+    _ = _ := by
+        rw [mul_sum]
+        refine sum_congr rfl fun i hi => ?_
+        have := mem_range.mp hi
+        unfold term
+        rw [ite_eq_left ⟨by omega,aK⟩,Nat.add_sub_cancel_left,pow_add,
+          show K - 1 - (c + i) = (a - 1 - c) + (K - a - i) by omega,pow_add]
+        ring
+
+/-- **Weighted form**, one-sided, for every weight between 0 and 1. -/
+theorem weighted_plus (R : α → α → α → Prop) {x : F} (x0 : 0 ≤ x) (x1 : x ≤ 1) :
+    ∑ v, x ^ width R v * (1 - x) ^ (sPlus R v - 1 - width R v) ≤ 1 := by
+  have y0 : 0 ≤ 1 - x := sub_nonneg.mpr x1
+  have hK : ∀ v, sPlus R v ≤ univ.sup (sPlus R) + 1 := fun v =>
+    (le_sup (f := sPlus R) (mem_univ v)).trans (Nat.le_succ _)
+  set K := univ.sup (sPlus R) + 1 with hKd
+  calc ∑ v, x ^ width R v * (1 - x) ^ (sPlus R v - 1 - width R v)
+      ≤ ∑ v, ∑ L ∈ range K,
+          (term K L (sPlus R v) (width R v) : F) * (x ^ L * (1 - x) ^ (K - 1 - L)) :=
+        sum_le_sum fun v _ => row_weight ((board R).lt_budget (mem_univ v)) (hK v) x0 x1
+    _ = ∑ L ∈ range K, ((∑ v, term K L (sPlus R v) (width R v) : ℕ) : F) *
+          (x ^ L * (1 - x) ^ (K - 1 - L)) := by
+        rw [sum_comm]
+        refine sum_congr rfl fun L _ => ?_
+        rw [Nat.cast_sum,sum_mul]
+    _ ≤ ∑ L ∈ range K, ((K - 1).choose L : F) * (x ^ L * (1 - x) ^ (K - 1 - L)) := by
+        refine sum_le_sum fun L hL => mul_le_mul_of_nonneg_right ?_ (by positivity)
+        exact_mod_cast level_form_plus R (mem_range.mp hL)
+    _ = (x + (1 - x)) ^ (K - 1) := by
+        rw [add_pow,show K - 1 + 1 = K by omega]
+        exact sum_congr rfl fun L _ => mul_comm _ _
+    _ = 1 := by rw [add_sub_cancel,one_pow]
+
+/-- **Weighted form.** -/
+theorem weighted (R : α → α → α → Prop) {x : F} (x0 : 0 ≤ x) (x1 : x ≤ 1) :
+    ∑ v, x ^ width R v * (1 - x) ^ (s R v - 1 - width R v) ≤ 1 := by
+  refine le_trans (sum_le_sum fun v _ => ?_) (weighted_plus R x0 x1)
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  refine pow_le_pow_of_le_one (sub_nonneg.mpr x1) (sub_le_self _ x0) ?_
+  have := sPlus_le R v
+  omega
+
+end Weighted
 
 end Colouring
 

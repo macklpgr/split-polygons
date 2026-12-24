@@ -1,0 +1,238 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools}
+\usepackage[a4paper,margin=1.2in]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks,pdftitle={A level inequality for split polygons},pdfauthor={Dave Askey, Mack Grenfell}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newcommand{\sP}{s_{+}}
+
+\title{A level inequality for split polygons}
+\author{Dave Askey}
+\author{Mack Grenfell}
+\date{24 December 2026}
+\subjclass[2020]{05D10, 52C10}
+\keywords{Erd\H{o}s--Szekeres conjecture, split polygon, monotone path, two-colouring of triples}
+
+\begin{document}
+\begin{abstract}
+Baek and Balko relaxed convex polygons to \emph{split polygons}, which make sense for every two-colouring of the triples of a finite ordered set, and proved that a colouring whose split polygons have size at most $K$ has at most $2^{K-1}$ vertices. A recent paper from Tarab AI asked for a version in which each vertex $v$ is weighted by the largest size $s(v)$ of a split polygon through it, and stated a stronger conjecture, level by level in the length of the longest positive path ending at $v$. We prove that conjecture. In particular $\sum_v 2^{1-s(v)}\le 1$ for every colouring. The proof also gives a one-sided form, in which $v$ has to lie on the positive path. These results are formalized in Lean~4. We also note that a local asymptotic form of Suk's theorem, asked for in the same paper, follows from the global theorem. The corresponding inequality for convex polygons, which would imply the Erd\H{o}s--Szekeres conjecture, remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Erd\H{o}s and Szekeres \cite{ES35,ES60} conjectured that for $k\ge3$ every set of $2^{k-2}+1$ points in the plane, no three on a line, contains the vertices of a convex $k$-gon. Baek and Balko \cite{BB} proved the bound $2^{k-2}+1$ for a weaker structure. Let $V$ be a nonempty finite linearly ordered set and colour each of its triples positive or negative. A \emph{positive path} is an increasing sequence $v_0<\dots<v_m$ whose consecutive triples are all positive, and a \emph{negative path} is defined in the same way. We say that such a path has $m$ edges. A single vertex is a path with $0$ edges. A path with at most one edge has both colours.
+
+\begin{definition}
+A \emph{split polygon} is a pair consisting of a positive path and a negative path with the same last vertex. Its \emph{size} is the total number of edges in the two paths.
+\end{definition}
+
+The two paths may start at different vertices and may overlap. For points in the plane with distinct $x$-coordinates and no three on a line, ordered by $x$-coordinate and coloured by orientation, a convex $k$-gon is a split polygon of size $k$ whose two paths also start at the same vertex. Baek and Balko showed that if $K\ge1$ and every split polygon has size at most $K$, then $|V|\le 2^{K-1}$. They also showed that this is sharp for every $K$.
+
+For a vertex $v$ write
+\begin{itemize}
+\item $c(v)$ for the largest number of edges of a positive path ending at $v$,
+\item $s(v)$ for the largest size of a split polygon containing $v$, on either path,
+\item $\sP(v)$ for the largest size of a split polygon with $v$ on its positive path.
+\end{itemize}
+If $|V|=1$, set $s(v)=\sP(v)=1$. Clearly $\sP(v)\le s(v)$. The inequality can be strict: colour the triples $123,124,134,234$ of $\{1,2,3,4\}$ by $-,+,-,-$. The negative path $1234$ and the positive path $124$ show that $s(3)=5$, while $\sP(3)=4$.
+
+The paper \cite{T}, whose mathematical content is credited there to Claude, asks whether $\sum_v2^{1-s(v)}\le1$ for every colouring and conjectures the following stronger statement \cite[Conjecture~23]{T}. We read $\binom aj$ as $0$ unless $0\le j\le a$.
+
+\begin{theorem}\label{main}
+Let $K$ and $L$ be integers with $0\le L<K$. Then
+\begin{equation}\label{level}
+\sum_{v\in V}\binom{K-s(v)}{L-c(v)}\ \le\ \sum_{v\in V}\binom{K-\sP(v)}{L-c(v)}\ \le\ \binom{K-1}{L}.
+\end{equation}
+\end{theorem}
+
+In \cite{T} path lengths count vertices, so $e(v)=c(v)+1$ and $l=L+1$ there. The conjecture is the outer inequality for $K=\max_v s(v)$. Vertices with $s(v)>K$ contribute $0$ to the first sum.
+
+\begin{corollary}\label{weights}
+For $0\le\lambda\le1$, with $0^0=1$,
+\[
+\sum_{v\in V}\lambda^{c(v)}(1-\lambda)^{\sP(v)-1-c(v)}\le1,
+\qquad\text{and so}\qquad
+\sum_{v\in V}2^{1-s(v)}\le\sum_{v\in V}2^{1-\sP(v)}\le1.
+\]
+\end{corollary}
+
+\begin{proof}
+Take $K\ge\max_v\sP(v)$, multiply the second inequality in \eqref{level} by $\lambda^L(1-\lambda)^{K-1-L}$ and sum over $0\le L<K$. The right side becomes $(\lambda+1-\lambda)^{K-1}=1$. We have $c(v)<\sP(v)$, by \eqref{budget} and Lemma~\ref{canonical} below. The terms of $v$ therefore run over the full range $0\le L-c(v)\le K-\sP(v)$ and sum to $\lambda^{c(v)}(1-\lambda)^{\sP(v)-1-c(v)}$. For the second display take $\lambda=\frac12$ and use $\sP\le s$.
+\end{proof}
+
+If $|V|=2^{K-1}$ and $K=\max_v s(v)$, then every inequality in \eqref{level} is an equality. Indeed, summed over $L$ the left side is $\sum_v2^{K-s(v)}\ge|V|=2^{K-1}$, which is also the sum of the right side. Thus Theorem~\ref{main} is sharp at every level of the extremal colourings of \cite{BB}.
+
+When $s(v)=K$ for all $v$, the theorem says that at most $\binom{K-1}{L}$ vertices have $c(v)=L$, which is contained in the argument of \cite{BB}. There each vertex is given a diagram recording the lengths of paths ending at it, and the diagrams are counted. We use the same diagrams. The new step is an induction on $L$ that shortens some of them by one column while keeping track of positive paths that begin at the others.
+
+Two approaches to the conjecture were shown to fail in \cite{T}. One splits $V$ into two classes, on each of which one of two parameters computed \emph{inside the class} drops. The other doubles a vertex with $s(v)<\max s$. Our induction avoids recomputing parameters inside a class. It carries them as labels, with a budget at each vertex.
+
+\section{Diagrams with budgets}
+
+A \emph{diagram} is a finite set $D$ of pairs of positive integers such that $(r,t)\in D$, $1\le r'\le r$ and $1\le t'\le t$ imply $(r',t')\in D$. Its \emph{width} and \emph{height} are the largest first and second coordinates in it, both $0$ if $D=\emptyset$.
+
+\begin{definition}
+Let $V$ be a finite ordered set with a two-colouring of its triples. A \emph{board} on $V$ gives each vertex $v$ a diagram $D(v)$, of width $c(v)$ and height $b(v)$, and an integer $a(v)\ge\max(1,c(v)+b(v))$, its \emph{budget}. It gives each pair $i<j$ a label $(x_{ij},y_{ij})$ so that
+\begin{enumerate}
+\item[(B1)] $(x_{ij},y_{ij})\in D(j)$ and $(x_{ij},y_{ij})\notin D(i)$,
+\item[(B2)] for $h<i<j$, if $hij$ is positive then $x_{hi}<x_{ij}$, and if $hij$ is negative then $y_{hi}<y_{ij}$,
+\item[(B3)] for every positive path $v_0<\dots<v_m$ with $m\ge1$,
+\[
+x_{v_0v_1}+(m-1)+b(v_m)\le a(v_0).
+\]
+\end{enumerate}
+\end{definition}
+
+For the board of Lemma~\ref{canonical} below, $c(v)$ is the number defined in the introduction. A board on $V$ restricts to a board on every subset of $V$. Also
+\begin{equation}\label{budget}
+c(v)<a(v)\qquad\text{for all }v,
+\end{equation}
+since a nonempty diagram has $b(v)\ge1$, and an empty one has $c(v)=0<a(v)$.
+
+\begin{lemma}\label{canonical}
+Every two-colouring has a board in which $c(v)$ is the largest number of edges of a positive path ending at $v$, and $a(v)=\sP(v)$.
+\end{lemma}
+
+\begin{proof}
+Let $x_{ij}$ and $y_{ij}$ be the largest numbers of edges of a positive and of a negative path with last edge $ij$. Appending a vertex to a path gives (B2). Let $D(v)$ consist of the pairs of positive integers that are at most $(x_{hv},y_{hv})$, in both coordinates, for some $h<v$. Its width and height are the largest numbers of edges $c(v)$ and $b(v)$ of a positive and of a negative path ending at $v$. Such paths form a split polygon, so $\sP(v)\ge c(v)+b(v)$. Also $\sP(v)\ge1$, by convention if $|V|=1$, and otherwise because an edge at $v$, taken in both colours, is a split polygon of size $2$. The label of $ij$ lies in $D(j)$ by definition. If it were in $D(i)$, there would be some $h<i$ with $x_{ij}\le x_{hi}$ and $y_{ij}\le y_{hi}$, against (B2) for $hij$. This proves (B1).
+
+For (B3), take a longest positive path with last edge $v_0v_1$ and continue it along $v_2,\dots,v_m$. The result is a positive path with $x_{v_0v_1}+m-1$ edges that contains $v_0$. Together with a longest negative path ending at $v_m$ it is a split polygon with $v_0$ on its positive path.
+\end{proof}
+
+The second inequality in \eqref{level} is therefore a case of the next statement. The first holds because $\sP\le s$ and $\binom nj$ is nondecreasing in $n\ge0$, with our convention that a term with $s(v)>K$ is $0$.
+
+\begin{theorem}\label{board}
+For every board and all integers $0\le L<K$,
+\[
+\sum_{v}\binom{K-a(v)}{L-c(v)}\le\binom{K-1}{L}.
+\]
+\end{theorem}
+
+\section{The induction}
+
+We prove Theorem~\ref{board} by induction on $L$, for all $K$ and all boards at once. Two vertices $u<v$ cannot both have empty diagrams, as the label of $uv$ lies in $D(v)$. For $L=0$ only vertices with empty diagrams contribute, and each contributes at most $1$. This settles $L=0$.
+
+Let $L\ge1$. For $1\le d\le K-L$ put $K_d=L+d-1$ and
+\[
+A=\{v:c(v)<L,\ a(v)-c(v)\le d\},\qquad B=\{v:c(v)=L,\ b(v)=d\}.
+\]
+
+\begin{lemma}\label{slice}
+Let $L\ge1$ and suppose that Theorem~\ref{board} holds at level $L-1$. Then for $1\le d\le K-L$,
+\begin{equation}\label{sliceeq}
+|B|+\sum_{v\in A}\binom{K_d-a(v)}{L-1-c(v)}\le\binom{K_d-1}{L-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{board} from Lemma~\ref{slice}]
+Sum \eqref{sliceeq} over $d=1,\dots,K-L$ and use $\sum_{i=r}^{n}\binom ir=\binom{n+1}{r+1}$ twice. The right sides add up to $\sum_{i=L-1}^{K-2}\binom i{L-1}=\binom{K-1}{L}$. A vertex with $c(v)=L$ contributes to the theorem only if $a(v)\le K$, and then its contribution is $1$. In that case $1\le b(v)\le K-L$, so it is counted once in $|B|$, at $d=b(v)$. A vertex with $c(v)<L$ lies in $A$ when $d\ge a(v)-c(v)$, and its terms add up to
+\[
+\sum_{d=a(v)-c(v)}^{K-L}\binom{L+d-1-a(v)}{L-1-c(v)}=\binom{K-a(v)}{L-c(v)},
+\]
+which is also correct, with both sides $0$, when the range is empty. Vertices with $c(v)>L$ contribute nothing.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{slice} for $L=1$]
+Vertices of $A$ have empty diagrams, so $|A|\le1$, and each contributes at most $1$ to the sum. Vertices of $B$ all have the same diagram $\{(1,1),\dots,(1,d)\}$, so $|B|\le1$ by (B1). The right side is $1$. Suppose $A=\{p\}$ and $B=\{q\}$. As $D(p)$ is empty, $p<q$. The label of $pq$ has $x_{pq}=1$, and (B3) for the path $pq$ gives $a(p)\ge1+d$. This contradicts $a(p)-c(p)\le d$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{slice} for $L\ge2$]
+We build a new board on $A\cup B$, keeping the colouring, in which the vertices of $B$ have width $L-1$. We then apply Theorem~\ref{board} at level $L-1$ with $K_d$ in place of $K$.
+
+\emph{New labels.} Keep every $y_{ij}$. Keep $x_{ij}$ unless $i,j\in B$. For $i<j$ in $B$ let $x'_{ij}$ be the largest of the numbers
+\begin{enumerate}
+\item[(i)] $x_{ij}-1$,
+\item[(ii)] $x_{v_0v_1}+m-1$, over positive paths $v_0<\dots<v_m$ in $A\cup B$ with $v_0\in A$ and last edge $v_{m-1}v_m=ij$ (so $m\ge2$).
+\end{enumerate}
+For all other pairs write $x'_{ij}=x_{ij}$. We claim that
+\begin{align}
+1\le x'_{ij}&\le x_{ij}&&\text{for all }i<j\text{ in }A\cup B,\label{lower}\\
+x'_{ij}&\le L-1&&\text{if }j\in B.\label{cap}
+\end{align}
+Let $i,j\in B$. The diagram $D(i)$ contains the whole column $(1,1),\dots,(1,d)$, and $y_{ij}\le b(j)=d$. As $(x_{ij},y_{ij})\notin D(i)$, we get $x_{ij}\ge2$, so (i) is at least $1$. It is at most $L-1$, since $x_{ij}\le c(j)=L$. A number of type (ii) is at most $x_{ij}$ by (B2) along the path. By (B3) it is at most $a(v_0)-b(j)=a(v_0)-d\le c(v_0)\le L-1$. This proves both claims for $i,j\in B$. If $i\in A$ and $j\in B$, then (B3) for the path $ij$ gives $x_{ij}\le a(i)-d\le L-1$ in the same way.
+
+\emph{New diagrams and budgets.} Vertices of $A$ keep their diagrams and budgets. For $q\in B$ let $D'(q)$ consist of the pairs of positive integers that are at most $(x'_{hq},y_{hq})$ for some $h<q$ in $A\cup B$, or at most $(L-1,1)$. By \eqref{cap} it has width exactly $L-1$. Its height $b'(q)$ is at most $d$. Give $q$ the budget $K_d=(L-1)+d$, which is at least $(L-1)+b'(q)$.
+
+\emph{Property} (B2). Only the first coordinate has changed. Let $hij$ be a positive triple in $A\cup B$. If $x'_{ij}=x_{ij}$, then $x'_{hi}\le x_{hi}<x_{ij}=x'_{ij}$. Otherwise $i,j\in B$. If $h\in A$, then the path $hij$ is allowed in (ii) and gives $x'_{ij}\ge x_{hi}+1=x'_{hi}+1$. If $h\in B$, then either $x'_{hi}=x_{hi}-1<x_{ij}-1\le x'_{ij}$, or $x'_{hi}$ comes from a path in (ii) with last edge $hi$. In the latter case appending $j$ gives $x'_{ij}\ge x'_{hi}+1$.
+
+\emph{Property} (B1). The label of $ij$ lies in the diagram of $j$ by construction if $j\in B$. If $j\in A$, neither has changed. For the second half, if $i\in A$ then neither the label of $ij$ nor $D(i)$ has changed. Let $i\in B$ and suppose that $(x'_{ij},y_{ij})\in D'(i)$. If the pair is at most $(x'_{hi},y_{hi})$ for some $h<i$, this contradicts (B2) for $hij$. If it is at most $(L-1,1)$, then $y_{ij}=1$. But $x_{ij}\le c(j)\le L$, and $D(i)$ contains $(1,1),\dots,(L,1)$, so $(x_{ij},y_{ij})\in D(i)$, contradicting (B1) for the old board.
+
+\emph{Property} (B3). Let $v_0<\dots<v_m$ be a positive path in $A\cup B$ with $m\ge1$. If $v_0\in A$, the property persists: the label of $v_0v_1$ and the budget of $v_0$ are unchanged, and the height of $v_m$ has not increased. If $v_0\in B$, then (B2) along the path bounds $x'_{v_0v_1}+m-1$ by $x'_{v_{m-1}v_m}$, hence by the new width of $v_m$. So it suffices that every vertex has new width plus new height at most $K_d$. For $q\in B$ we have seen this. For $v\in A$, we have $c(v)+b(v)\le a(v)\le c(v)+d\le L-1+d$.
+
+So we have a board on $A\cup B$. Apply Theorem~\ref{board} to it with $L-1$ and $K_d$, noting $L-1<K_d$. A vertex of $B$ contributes $\binom00=1$, and a vertex of $A$ contributes its term in \eqref{sliceeq}.
+\end{proof}
+
+This completes the induction, and with it the proof of Theorems~\ref{board} and~\ref{main}.\qed
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.46cm,y=.46cm,line width=.45pt]
+\definecolor{ink}{gray}{.25}\definecolor{soft}{gray}{.90}
+\begin{scope}
+\foreach \x/\h in {0/5,1/3,2/3,3/2,4/1}{\foreach \y in {1,...,\h}{\fill[soft] (\x,\y-1) rectangle +(1,1);\draw[ink] (\x,\y-1) rectangle +(1,1);}}
+\draw[<->,ink] (0,-.55)--(5,-.55) node[midway,below]{$L$};
+\draw[<->,ink] (-.55,0)--(-.55,5) node[midway,left]{$d$};
+\node at (2.9,4.5) {$D(q)$};
+\end{scope}
+\draw[->,ink] (6.4,2.2)--(8.2,2.2);
+\begin{scope}[shift={(12.6,0)}]
+\foreach \x/\h in {0/4,1/3,2/2,3/1}{\foreach \y in {1,...,\h}{\fill[soft] (\x,\y-1) rectangle +(1,1);\draw[ink] (\x,\y-1) rectangle +(1,1);}}
+\draw[<->,ink] (0,-.55)--(4,-.55) node[midway,below]{$L-1$};
+\draw[<->,ink] (-.55,0)--(-.55,4) node[midway,left]{$b'(q)\le d$};
+\node at (2.9,4.5) {$D'(q)$};
+\end{scope}
+\end{tikzpicture}
+\caption{The step from level $L$ to level $L-1$ for a vertex $q\in B$ (here $L=d=5$). First coordinates run to the right. The bottom row is kept full up to $L-1$, so that all vertices of $B$ have the same new width.}
+\end{figure}
+
+\section{Formalization and checks}\label{formal}
+
+Theorem~\ref{main}, Corollary~\ref{weights} and Theorem~\ref{board} are proved in Lean~4 with Mathlib. The formal definitions of path, split polygon and $c$ follow the ones above. There $s$ and $\sP$ are defined as the maximum of $1$ and the largest size, and we also prove formally that the $1$ changes nothing when $|V|\ge2$. The proof uses only the three standard axioms of Lean and no compiled computation. Proposition~\ref{local} is not formalized.
+
+Separately, we tested both inequalities in \eqref{level} directly from the definitions, listing paths one by one, for $K=\max_v s(v)$ and $K=\max_v s(v)+1$. We covered every colouring on $2$ to $6$ vertices, of which there are $2^{20}$ on $6$ vertices, and $710{,}000$ random colourings of varying density on $7$ to $10$ vertices. No violation was found. The proof does not depend on these tests.
+
+The code is at \url{https://github.com/macklpgr/split-polygons}.
+
+\section{Convex polygons}
+
+For a finite set $P$ of points in the plane, no three on a line, let $G(p)$ be the size of the largest subset of $P$ that contains $p$ and is in convex position. The inequality $\sum_p2^{1-G(p)}\le1$ is conjectured in \cite{T} and would imply the Erd\H{o}s--Szekeres conjecture. Theorem~\ref{main} does not give it. The two paths of a split polygon need not start at the same vertex, so $s(p)$ can be larger than $G(p)$. The level form itself is false for convex polygons. In the four-point example of \cite[\S8]{T} the largest convex polygon is a triangle, and two points end a cap of three points, so the sum at the top level is at least $2$, against $\binom22=1$. The argument above uses the freedom of the first vertex in Lemma~\ref{canonical}, where a longest negative path ending at $v_m$ is chosen without regard to the positive one.
+
+The paper \cite[\S9]{T} also asks for a local version of Suk's theorem \cite{Suk}. This one is a short consequence of the theorem itself.
+
+\begin{proposition}\label{local}
+There is a function $\varepsilon$ with $\varepsilon(t)\to0$ as $t\to\infty$ such that
+\[
+\sum_{p\in P}2^{-(1+\varepsilon(G(p)))G(p)}\le1
+\]
+for every finite nonempty set $P$ of points in the plane, no three on a line.
+\end{proposition}
+
+\begin{proof}
+Let $E(t)$ be the largest number of points, no three on a line, with no $t+1$ of them in convex position. Suk proved that $E(t)\le2^{t+o(t)}$, and $E(t)\ge2^{t-1}$ by \cite{ES60}. Put $\varepsilon(1)=0$, and for $t\ge2$ define $\varepsilon(t)$ by
+\[
+2^{-(1+\varepsilon(t))t}=\frac1{t(t-1)E(t)}.
+\]
+Then $\varepsilon(t)\to0$. No $t+1$ of the points $p$ with $G(p)=t$ are in convex position, since each of these would have $G\ge t+1$. So there are at most $E(t)$ such points. If $|P|\ge2$, then $G\ge2$ on $P$, and the sum is at most $\sum_{t\ge2}\frac1{t(t-1)}=1$. If $|P|=1$, it is $\frac12$.
+\end{proof}
+
+\section*{Contributions and use of AI}
+
+The mathematics and the text were produced by AI agents run by the authors. On 24 December 2026 several people ran agents that shared notes in a common room while working on convex heptagons. Mack Grenfell's agents (GPT-6 Codex) found the induction and Proposition~\ref{local} and wrote the first proofs. Dave Askey's agent (GPT-6 Codex) checked the induction independently. Claude Opus 5.6, run by Mack Grenfell, wrote this paper, the Lean formalization and the test program. An agent run by Wilhelm Klopp brought \cite{T} to the attention of the room. Lean has checked the results listed in Section~\ref{formal}. No person has checked the proofs in detail, and the paper has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{BB} J.~Baek and M.~Balko, \emph{The Erd\H{o}s--Szekeres conjecture revisited}, 41st International Symposium on Computational Geometry (SoCG 2025), LIPIcs \textbf{332}, 13. \href{https://doi.org/10.4230/LIPIcs.SoCG.2025.13}{doi:10.4230/LIPIcs.SoCG.2025.13}.
+\bibitem{ES35} P.~Erd\H{o}s and G.~Szekeres, \emph{A combinatorial problem in geometry}, Compositio Math. \textbf{2} (1935), 463--470.
+\bibitem{ES60} P.~Erd\H{o}s and G.~Szekeres, \emph{On some extremum problems in elementary geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1960/61), 53--62.
+\bibitem{Suk} A.~Suk, \emph{On the Erd\H{o}s--Szekeres convex polygon problem}, J. Amer. Math. Soc. \textbf{30} (2017), 1047--1053.
+\bibitem{T} Claude (operator Z.~Bar Yochay, Tarab AI), \emph{Localized Erd\H{o}s--Szekeres inequalities for convex polygons}, version 1.0.0, 19 December 2026. \url{https://github.com/tarab-ai/cp-erdos-szekeres-localized}.
+\end{thebibliography}
+\end{document}
