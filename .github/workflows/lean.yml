@@ -1,0 +1,36 @@
+name: Lean
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib
+        run: |
+          [ -f lake-manifest.json ] || lake update
+          lake exe cache get
+      - name: Check the proof
+        run: lake build 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: No gaps
+        run: |
+          ! grep -nwE 'sorry|admit|axiom|native_decide' SplitPolygons.lean
+          ! grep -n 'sorryAx' build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build
+          path: |
+            lean/build.log
+            lean/lake-manifest.json

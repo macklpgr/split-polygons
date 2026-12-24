@@ -1,0 +1,9 @@
+n=2 colourings=1 violations=0 tight interior levels=1 vertices with s_+<s=0
+n=3 colourings=2 violations=0 tight interior levels=2 vertices with s_+<s=0
+n=4 colourings=16 violations=0 tight interior levels=11 vertices with s_+<s=5
+n=5 colourings=1024 violations=0 tight interior levels=50 vertices with s_+<s=538
+n=6 colourings=1048576 violations=0 tight interior levels=1590 vertices with s_+<s=741369
+n=7 colourings=400000 violations=0 tight interior levels=3192 vertices with s_+<s=403618
+n=8 colourings=200000 violations=0 tight interior levels=132 vertices with s_+<s=249593
+n=9 colourings=80000 violations=0 tight interior levels=2 vertices with s_+<s=118653
+n=10 colourings=30000 violations=0 tight interior levels=0 vertices with s_+<s=51994

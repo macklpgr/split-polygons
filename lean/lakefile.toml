@@ -1,0 +1,14 @@
+name = "SplitPolygons"
+version = "1.0.0"
+defaultTargets = ["SplitPolygons", "Audit"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "SplitPolygons"
+
+[[lean_lib]]
+name = "Audit"
